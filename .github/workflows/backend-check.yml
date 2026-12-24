@@ -3,10 +3,12 @@ on:
   push:
     paths:
       - "backend/**"
+      - "cloudflare/**"
       - ".github/workflows/backend-check.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "cloudflare/**"
       - ".github/workflows/backend-check.yml"
   workflow_dispatch:
 jobs:
@@ -21,5 +23,9 @@ jobs:
         run: |
           node --check backend/server.js
           node --check backend/hash-password.js
-      - name: Check package manifest
-        run: node -e "const p=require('./backend/package.json'); if(p.type!=='module'||!p.scripts.start) process.exit(1); console.log(p.name, p.version)"
+          node --check cloudflare/src/index.js
+          node --check cloudflare/scripts/hash-password.mjs
+      - name: Check package manifests
+        run: |
+          node -e "const p=require('./backend/package.json'); if(p.type!=='module'||!p.scripts.start) process.exit(1)"
+          node -e "const p=require('./cloudflare/package.json'); if(!p.scripts.deploy) process.exit(1)"
