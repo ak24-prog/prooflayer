@@ -1,0 +1,25 @@
+name: ProofLayer backend checks
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-check.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-check.yml"
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check backend/server.js
+          node --check backend/hash-password.js
+      - name: Check package manifest
+        run: node -e "const p=require('./backend/package.json'); if(p.type!=='module'||!p.scripts.start) process.exit(1); console.log(p.name, p.version)"
