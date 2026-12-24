@@ -85,7 +85,7 @@ async function route(request, env) {
   if(m){
     const projectId=m[1],kind=m[2],table=kind==="test-cases"?"test_cases":kind==="bugs"?"bugs":"test_runs";
     if(!(await env.DB.prepare("SELECT id FROM projects WHERE id=?").bind(projectId).first()))return fail(404,"Project not found.");
-    if(method==="GET"){const {results}=await env.DB.prepare("SELECT * FROM "+table+" WHERE project_id=? ORDER BY created_at DESC").bind(projectId).all();return json(results);}
+    if(method==="GET"){const orderColumn=kind==="runs"?"executed_at":"created_at";const {results}=await env.DB.prepare("SELECT * FROM "+table+" WHERE project_id=? ORDER BY "+orderColumn+" DESC").bind(projectId).all();return json(results);}
     if(method==="POST"){
       const b=await readBody(request);if(!b)return fail(400,"Invalid JSON.");const id=uuid(),t=now();
       if(kind==="test-cases"){
