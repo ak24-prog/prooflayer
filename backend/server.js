@@ -10,7 +10,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import "dotenv/config";
 
-const required = ["ADMIN_EMAIL", "ADMIN_PASSWORD_HASH", "JWT_SECRET"];
+const required = ["ADMIN_EMAIL", "ADMIN_PASSWORD_HASH", "JWT_SECRET", "FRONTEND_ORIGIN"];
 for (const key of required) {
   if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`);
 }
@@ -57,7 +57,7 @@ app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || !frontendOrigin || origin === frontendOrigin) return callback(null, true);
+    if (!origin || origin === frontendOrigin) return callback(null, true);
     return callback(new Error("Origin not allowed by ProofLayer API."));
   },
   methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
@@ -76,7 +76,7 @@ function authenticate(req, res, next) {
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (!token) return fail(res, 401, "Sign in to access your private workspace.");
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: "prooflayer-api", audience: "prooflayer-private-app" });
     if (payload.sub !== process.env.ADMIN_EMAIL.toLowerCase()) return fail(res, 401, "Invalid session.");
     req.user = payload;
     next();
